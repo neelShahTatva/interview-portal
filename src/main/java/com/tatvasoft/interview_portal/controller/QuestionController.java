@@ -1,5 +1,6 @@
 package com.tatvasoft.interview_portal.controller;
 
+import com.tatvasoft.interview_portal.dto.PageResponse;
 import com.tatvasoft.interview_portal.dto.category.CategoryResponse;
 import com.tatvasoft.interview_portal.dto.question.QuestionRequest;
 import com.tatvasoft.interview_portal.dto.question.QuestionResponse;
@@ -63,21 +64,27 @@ public class QuestionController {
         );
     }
 
-    @Operation(summary = "Get All Questions", description = "Retrieves all questions from the question bank.")
+    @Operation(summary = "Get All Questions", description = "Retrieves a paginated list of questions with optional search and filters.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Questions retrieved successfully"),
             @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping
-    public ResponseEntity<com.tatvasoft.interview_portal.dto.ApiResponse<List<QuestionResponse>>> getAll() {
+    public ResponseEntity<com.tatvasoft.interview_portal.dto.ApiResponse<PageResponse<QuestionResponse>>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String difficulty,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) Boolean isActive) {
 
         return ResponseEntity.ok(
                 new com.tatvasoft.interview_portal.dto.ApiResponse<>(
                         200,
                         true,
                         null,
-                        questionService.getAllQuestions()
+                        questionService.getQuestionsPaged(page, size, search, difficulty, categoryId, isActive)
                 )
         );
     }

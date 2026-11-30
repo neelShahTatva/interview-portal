@@ -1,5 +1,6 @@
 package com.tatvasoft.interview_portal.service;
 
+import com.tatvasoft.interview_portal.dto.PageResponse;
 import com.tatvasoft.interview_portal.dto.category.CategoryResponse;
 import com.tatvasoft.interview_portal.dto.question.QuestionRequest;
 import com.tatvasoft.interview_portal.dto.question.QuestionResponse;
@@ -13,6 +14,8 @@ public interface QuestionService {
     QuestionResponse addQuestion(QuestionRequest request);
 
     List<QuestionResponse> getAllQuestions();
+
+    PageResponse<QuestionResponse> getQuestionsPaged(int page, int size, String search, String difficulty, Long categoryId, Boolean isActive);
 
     List<CategoryResponse> getAllCategories();
 
