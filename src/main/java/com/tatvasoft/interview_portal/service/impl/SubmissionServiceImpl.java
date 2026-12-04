@@ -1,5 +1,6 @@
 package com.tatvasoft.interview_portal.service.impl;
 
+import com.tatvasoft.interview_portal.dto.PageResponse;
 import com.tatvasoft.interview_portal.dto.submission.SubmissionRequest;
 import com.tatvasoft.interview_portal.dto.submission.SubmissionResponse;
 import com.tatvasoft.interview_portal.entity.Submission;
@@ -10,6 +11,10 @@ import com.tatvasoft.interview_portal.repository.SubmissionRepository;
 import com.tatvasoft.interview_portal.repository.UserRepository;
 import com.tatvasoft.interview_portal.service.SubmissionService;
 import com.tatvasoft.interview_portal.util.SecurityUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -70,6 +75,19 @@ public class SubmissionServiceImpl implements SubmissionService {
                 .stream()
                 .map(this::map)
                 .toList();
+    }
+
+    @Override
+    public PageResponse<SubmissionResponse> getSubmissionsPaged(int page, int size, String search) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        Page<Submission> submissionPage = repository.findSubmissionsPaged(
+                search != null && !search.trim().isEmpty() ? search.trim() : null,
+                pageable
+        );
+        List<SubmissionResponse> content = submissionPage.getContent().stream()
+                .map(this::map)
+                .toList();
+        return PageResponse.from(submissionPage, content);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.tatvasoft.interview_portal.controller.candidate;
 
+import com.tatvasoft.interview_portal.dto.PageResponse;
 import com.tatvasoft.interview_portal.dto.candidate.CandidateEvaluationResponse;
 import com.tatvasoft.interview_portal.dto.candidate.CandidateRequest;
 import com.tatvasoft.interview_portal.dto.candidate.CandidateResponse;
@@ -43,14 +44,25 @@ public class CandidateController {
                                 .ok(new com.tatvasoft.interview_portal.dto.ApiResponse<>(200, true, null, candidate));
         }
 
-        @Operation(summary = "Get All Candidates", description = "Retrieves a list of all candidates.")
+        @Operation(summary = "Get All Candidates", description = "Retrieves a paginated list of candidates with optional search.")
         @ApiResponses({
                         @ApiResponse(responseCode = "200", description = "List of candidates retrieved successfully"),
                         @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
                         @ApiResponse(responseCode = "500", description = "Internal server error")
         })
         @GetMapping
-        public ResponseEntity<com.tatvasoft.interview_portal.dto.ApiResponse<List<CandidateResponse>>> getAll() {
+        public ResponseEntity<com.tatvasoft.interview_portal.dto.ApiResponse<PageResponse<CandidateResponse>>> getAll(
+                @RequestParam(defaultValue = "0") int page,
+                @RequestParam(defaultValue = "5") int size,
+                @RequestParam(required = false) String search) {
+
+                return ResponseEntity.ok(new com.tatvasoft.interview_portal.dto.ApiResponse<>(200, true, null,
+                                candidateService.getCandidatesPaged(page, size, search)));
+        }
+
+        @Operation(summary = "Get All Candidates Unpaged", description = "Retrieves an unpaginated list of all candidates.")
+        @GetMapping("/all")
+        public ResponseEntity<com.tatvasoft.interview_portal.dto.ApiResponse<List<CandidateResponse>>> getAllUnpaged() {
 
                 return ResponseEntity.ok(new com.tatvasoft.interview_portal.dto.ApiResponse<>(200, true, null,
                                 candidateService.getAll()));

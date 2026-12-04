@@ -23,6 +23,10 @@ import com.tatvasoft.interview_portal.repository.*;
 import com.tatvasoft.interview_portal.service.QuestionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -69,6 +73,22 @@ public class QuestionServiceImpl implements QuestionService {
                 .filter(question -> !question.getIsDeleted())
                 .map(this::mapToQuestionResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public PageResponse<QuestionResponse> getQuestionsPaged(int page, int size, String search, String difficulty, Long categoryId, Boolean isActive) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        Page<Question> questionPage = questionRepository.findQuestionsPaged(
+                search != null && !search.trim().isEmpty() ? search.trim() : null,
+                difficulty != null && !difficulty.trim().isEmpty() ? difficulty.trim() : null,
+                categoryId,
+                isActive,
+                pageable
+        );
+        List<QuestionResponse> content = questionPage.getContent().stream()
+                .map(this::mapToQuestionResponse)
+                .collect(Collectors.toList());
+        return PageResponse.from(questionPage, content);
     }
 
     @Override

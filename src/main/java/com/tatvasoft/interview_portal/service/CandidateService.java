@@ -1,5 +1,6 @@
 package com.tatvasoft.interview_portal.service;
 
+import com.tatvasoft.interview_portal.dto.PageResponse;
 import com.tatvasoft.interview_portal.dto.candidate.CandidateEvaluationResponse;
 import com.tatvasoft.interview_portal.dto.candidate.CandidateRequest;
 import com.tatvasoft.interview_portal.dto.candidate.CandidateResponse;
@@ -11,6 +12,8 @@ public interface CandidateService {
     CandidateResponse create(CandidateRequest request);
 
     List<CandidateResponse> getAll();
+
+    PageResponse<CandidateResponse> getCandidatesPaged(int page, int size, String search);
 
     CandidateResponse getById(Long id);
 

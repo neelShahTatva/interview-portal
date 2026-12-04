@@ -47,21 +47,25 @@ public class UserController {
         );
     }
 
-    @Operation(summary = "Get All Users", description = "Retrieves a list of all registered users.")
+    @Operation(summary = "Get All Users", description = "Retrieves a paginated list of registered users with optional search and role filtering.")
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Successfully retrieved user list"),
             @ApiResponse(responseCode = "400", description = "Invalid request parameters"),
             @ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping
-    public ResponseEntity<com.tatvasoft.interview_portal.dto.ApiResponse<List<UserResponse>>> getAllUsers() {
+    public ResponseEntity<com.tatvasoft.interview_portal.dto.ApiResponse<PageResponse<UserResponse>>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) Long roleId) {
 
         return ResponseEntity.ok(
                 new com.tatvasoft.interview_portal.dto.ApiResponse<>(
                         200,
                         true,
                         null,
-                        userService.getAllUsers()
+                        userService.getUsersPaged(page, size, search, roleId)
                 )
         );
     }

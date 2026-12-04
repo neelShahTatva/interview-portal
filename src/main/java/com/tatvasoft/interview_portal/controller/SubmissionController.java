@@ -1,6 +1,7 @@
 package com.tatvasoft.interview_portal.controller;
 
 import com.tatvasoft.interview_portal.dto.ApiResponse;
+import com.tatvasoft.interview_portal.dto.PageResponse;
 import com.tatvasoft.interview_portal.dto.submission.SubmissionRequest;
 import com.tatvasoft.interview_portal.dto.submission.SubmissionResponse;
 import com.tatvasoft.interview_portal.service.SubmissionService;
@@ -46,21 +47,24 @@ public class SubmissionController {
         );
     }
 
-    @Operation(summary = "Get All Submissions", description = "Retrieves all candidate submissions.")
+    @Operation(summary = "Get All Submissions", description = "Retrieves a paginated list of candidate submissions.")
     @ApiResponses({
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "List of submissions retrieved successfully"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "400", description = "Bad request"),
             @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @GetMapping
-    public ResponseEntity<ApiResponse<List<SubmissionResponse>>> getAll() {
+    public ResponseEntity<ApiResponse<PageResponse<SubmissionResponse>>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size,
+            @RequestParam(required = false) String search) {
 
         return ResponseEntity.ok(
                 new ApiResponse<>(
                         200,
                         true,
                         null,
-                        service.getAll()
+                        service.getSubmissionsPaged(page, size, search)
                 )
         );
     }
