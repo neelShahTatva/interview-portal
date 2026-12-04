@@ -403,12 +403,13 @@ public class GeminiQuestionSimilarityServiceImpl implements AiQuestionSimilarity
                 Instructions:
                 1. Carefully compare the Candidate Question against each Existing Question.
                 2. If the Candidate Question is semantically identical or essentially the same problem as any existing question, set "isSimilar": true, list all matched existing question IDs in "matchedQuestionIds", and provide a clear "reason".
-                3. If the Candidate Question is unique, set "isSimilar": false and "matchedQuestionIds": [].
-                4. Return ONLY valid JSON in the format:
+                3. In the "reason" field, explain why the questions are semantically similar (for example, by referencing the matched question's title or shared algorithmic concept), and NEVER include, mention, or expose any existing question IDs (e.g., do not write "ID 130" or "question 130").
+                4. If the Candidate Question is unique, set "isSimilar": false and "matchedQuestionIds": [].
+                5. Return ONLY valid JSON in the format:
                 {
                   "isSimilar": true,
                   "matchedQuestionIds": [123],
-                  "reason": "Brief reason explaining why it is similar"
+                  "reason": "Brief reason explaining why it is similar without mentioning any question IDs"
                 }
                 Do not include markdown or explanations outside the JSON.
                 """,
