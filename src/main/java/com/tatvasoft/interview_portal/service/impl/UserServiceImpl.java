@@ -18,6 +18,10 @@ import com.tatvasoft.interview_portal.util.FileValidationUtil;
 import com.tatvasoft.interview_portal.util.JwtUtil;
 import com.tatvasoft.interview_portal.util.SecurityUtil;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -138,6 +142,20 @@ public class UserServiceImpl implements UserService {
                 .filter(user -> !user.getIsDeleted())
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public PageResponse<UserResponse> getUsersPaged(int page, int size, String search, Long roleId) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        Page<User> userPage = userRepository.findUsersPaged(
+                search != null && !search.trim().isEmpty() ? search.trim() : null,
+                roleId,
+                pageable
+        );
+        List<UserResponse> content = userPage.getContent().stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+        return PageResponse.from(userPage, content);
     }
 
     @Override

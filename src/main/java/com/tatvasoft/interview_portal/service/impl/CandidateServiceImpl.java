@@ -1,5 +1,6 @@
 package com.tatvasoft.interview_portal.service.impl;
 
+import com.tatvasoft.interview_portal.dto.PageResponse;
 import com.tatvasoft.interview_portal.dto.ai.MultiQuestionEvaluationResult;
 import com.tatvasoft.interview_portal.dto.ai.QuestionEvaluationResult;
 import com.tatvasoft.interview_portal.dto.candidate.CandidateEvaluationResponse;
@@ -12,6 +13,10 @@ import com.tatvasoft.interview_portal.exception.ResourceNotFoundException;
 import com.tatvasoft.interview_portal.repository.*;
 import com.tatvasoft.interview_portal.service.CandidateService;
 import com.tatvasoft.interview_portal.util.SecurityUtil;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import static com.tatvasoft.interview_portal.util.ExceptionUtil.buildErrorResponse;
 import org.springframework.http.HttpStatus;
@@ -81,6 +86,19 @@ public class CandidateServiceImpl implements CandidateService {
     public List<CandidateResponse> getAll() {
 
         return candidateRepository.findAll().stream().map(this::map).collect(Collectors.toList());
+    }
+
+    @Override
+    public PageResponse<CandidateResponse> getCandidatesPaged(int page, int size, String search) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "id"));
+        Page<Candidate> candidatePage = candidateRepository.findCandidatesPaged(
+                search != null && !search.trim().isEmpty() ? search.trim() : null,
+                pageable
+        );
+        List<CandidateResponse> content = candidatePage.getContent().stream()
+                .map(this::map)
+                .collect(Collectors.toList());
+        return PageResponse.from(candidatePage, content);
     }
 
     @Override

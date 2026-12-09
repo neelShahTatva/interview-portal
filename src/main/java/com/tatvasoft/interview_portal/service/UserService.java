@@ -13,6 +13,7 @@ import java.util.List;
 public interface UserService {
     UserResponse createUser(UserRequest request);
     List<UserResponse> getAllUsers();
+    PageResponse<UserResponse> getUsersPaged(int page, int size, String search, Long roleId);
     UserResponse getUserById(Long id);
     UserResponse updateUser(Long id, UpdateUserRequest request);
     void deleteUser(Long id);
